@@ -21,7 +21,7 @@ button{margin-top:22px;padding:15px 20px;border:0;border-radius:12px;background:
 <h1>Your next Reel,<br>made with AI.</h1>
 <p>Create Malayalam, English, or mixed-language Reels locally using free tools. No paid AI API key is required for the voiceover demo.</p>
 <section class="panel">
-<form onsubmit="event.preventDefault();document.getElementById('status').textContent='Project brief saved in this preview. Rendering integration is the next milestone.'">
+<form onsubmit="event.preventDefault();createFromTopic()">
 <label for="topic">What should your Reel be about?</label>
 <textarea id="topic" placeholder="ഉദാ: കേരളത്തിലെ മറന്നുപോയ ഒരു അത്ഭുത ഗ്രാമം… / e.g. 5 habits that change your day"></textarea>
 <div class="grid">
@@ -31,7 +31,7 @@ button{margin-top:22px;padding:15px 20px;border:0;border-radius:12px;background:
 <div><label for="style">Creative style</label><select id="style"><option>Cinematic</option><option>Documentary</option><option>Mystery / thriller</option><option>Educational</option><option>Product promotion</option></select></div>
 </div>
 <label for="voice">Voice / narration notes (optional)</label><input id="voice" placeholder="Warm Malayalam male voice, energetic, etc.">
-<button type="submit">Save brief (preview) →</button><div id="status" class="note">Brief preview only. Use the Reel renderer below to create an MP4.</div>
+<button type="submit">Create script + voiceover →</button><div id="status" class="note">Enter one topic. The studio drafts narration and generates the voiceover automatically.</div>
 </form></section>
 <section class="panel">
 <div class="brand">VOICE LAB · EDGE TTS</div>
@@ -59,6 +59,31 @@ async function generateVoice(){
   if(!response.ok) throw new Error(data.detail||'Generation failed');
   const player=document.getElementById('voicePlayer');player.src=data.audio_url;player.style.display='block';player.load();
   status.textContent='Voiceover generated successfully. Press play to preview.';
+ }catch(error){status.textContent=error.message;}
+ finally{button.disabled=false;}
+}
+
+async function createFromTopic(){
+ const topic=document.getElementById('topic').value.trim();
+ const status=document.getElementById('status');
+ const button=document.querySelector('form button[type="submit"]');
+ if(topic.length<3){status.textContent='Please enter a topic with at least 3 characters.';return;}
+ const duration=parseInt(document.getElementById('duration').value,10);
+ const language=document.getElementById('language').value;
+ const style=document.getElementById('style').value;
+ const voiceMap={'Malayalam':'Malayalam female','English':'English Indian female','Malayalam + English':'Malayalam female'};
+ document.getElementById('voiceName').value=voiceMap[language]||'Malayalam female';
+ document.getElementById('voiceStyle').value=style==='Mystery / thriller'?'Suspenseful cinematic narration':style==='Educational'?'Calm documentary narration':'Natural, clear narration';
+ button.disabled=true;status.textContent='Creating narration from your topic…';
+ try{
+  const response=await fetch('/api/script/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,language,duration,style})});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.detail||'Script generation failed');
+  document.getElementById('voiceText').value=data.script;
+  status.textContent='Script created. Generating voiceover…';
+  await generateVoice();
+  status.textContent='Your script and voiceover are ready. Review the narration below and play the audio.';
+  document.getElementById('voiceText').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(error){status.textContent=error.message;}
  finally{button.disabled=false;}
 }
