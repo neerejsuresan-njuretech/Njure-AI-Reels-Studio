@@ -14,6 +14,7 @@ The repository is prepared to deploy to Google Cloud Run in **asia-south1 (Mumba
    - `GCP_PROJECT_ID`: Google Cloud project ID
    - `GCP_WORKLOAD_IDENTITY_PROVIDER`: full provider resource name
    - `GCP_SERVICE_ACCOUNT`: deploy service-account email
+   - `GCP_RUNTIME_SERVICE_ACCOUNT`: Cloud Run runtime service-account email
 8. Configure the Cloud Run service's runtime service account and ensure it can access the Gemini secret. The workflow references Secret Manager secret `gemini-api-key`.
 
 ## Deployment
