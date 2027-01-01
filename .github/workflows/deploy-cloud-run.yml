@@ -35,6 +35,7 @@ jobs:
             --source . \
             --project "${{ secrets.GCP_PROJECT_ID }}" \
             --region "$REGION" \
+            --service-account "${{ secrets.GCP_RUNTIME_SERVICE_ACCOUNT }}" \
             --allow-unauthenticated \
             --set-env-vars "GEMINI_TTS_MODEL=gemini-2.5-flash-preview-tts" \
             --set-secrets "GEMINI_API_KEY=gemini-api-key:latest"
