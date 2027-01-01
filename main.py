@@ -14,6 +14,54 @@ GENERATED.mkdir(parents=True, exist_ok=True)
 app = FastAPI(title="Njure AI Reels Studio", version="0.4.0")
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 
+
+class ScriptRequest(BaseModel):
+    topic: str = Field(min_length=3, max_length=500)
+    language: str = "Malayalam"
+    duration: int = 30
+    style: str = "Cinematic"
+
+@app.post("/api/script/generate")
+def script_generate(payload: ScriptRequest):
+    topic = " ".join(payload.topic.split()).strip(" .!?")
+    if not topic:
+        raise HTTPException(status_code=400, detail="Enter a topic first.")
+    if payload.language == "English":
+        lines = [
+            f"Have you ever wondered about {topic}?",
+            f"Today, let's explore {topic} and discover what makes it worth knowing.",
+            "Look closer, because the most interesting details are often the ones we overlook.",
+            "The key takeaway is simple: stay curious, question what you hear, and keep learning.",
+            "If this caught your attention, share it with someone who would enjoy it. Follow for more."
+        ]
+    elif payload.language == "Malayalam + English":
+        lines = [
+            f"{topic}യെക്കുറിച്ച് നിങ്ങൾ എപ്പോഴെങ്കിലും ചിന്തിച്ചിട്ടുണ്ടോ?",
+            f"ഇന്ന് നമുക്ക് {topic} ഒന്ന് അടുത്തറിയാം. There is more to this than meets the eye.",
+            "ചെറിയ കാര്യങ്ങൾ പോലും വലിയൊരു കഥ പറയാം. So stay curious and keep exploring.",
+            "ഈ വിഷയം നിങ്ങൾക്ക് എന്താണ് തോന്നുന്നത്? നിങ്ങളുടെ അഭിപ്രായം കമന്റിൽ പറയൂ.",
+            "ഇത്തരത്തിലുള്ള വീഡിയോകൾക്കായി Njure AI Reels Studio-യെ follow ചെയ്യൂ."
+        ]
+    else:
+        lines = [
+            f"{topic}യെക്കുറിച്ച് നിങ്ങൾ എപ്പോഴെങ്കിലും ചിന്തിച്ചിട്ടുണ്ടോ?",
+            f"ഇന്ന് നമുക്ക് {topic}യെക്കുറിച്ച് കൂടുതൽ അറിയാം.",
+            "നമ്മൾ പലപ്പോഴും ശ്രദ്ധിക്കാതെ പോകുന്ന ചില കാര്യങ്ങളുണ്ട്. അവയാണ് ഈ വിഷയത്തെ കൂടുതൽ കൗതുകകരമാക്കുന്നത്.",
+            "അതുകൊണ്ട് കേട്ടതെല്ലാം വിശ്വസിക്കാതെ, അന്വേഷിച്ച് മനസ്സിലാക്കുക. അറിവാണ് നമ്മളെ മുന്നോട്ട് നയിക്കുന്നത്.",
+            "ഈ വിഷയം നിങ്ങൾക്ക് ഇഷ്ടമായെങ്കിൽ മറ്റുള്ളവരുമായി പങ്കുവെക്കൂ. കൂടുതൽ വീഡിയോകൾക്കായി ഫോളോ ചെയ്യൂ."
+        ]
+    if payload.style == "Mystery / thriller":
+        lines[1] = (f"But could there be a mystery behind {topic}?" if payload.language == "English" else "പക്ഷേ, ഇതിന് പിന്നിൽ നമ്മൾ അറിയാത്ത ഒരു രഹസ്യമുണ്ടോ?")
+    elif payload.style == "Educational":
+        lines[1] = (f"Let's break {topic} down into a few simple ideas." if payload.language == "English" else "ആദ്യം, ഈ വിഷയത്തിലെ പ്രധാന കാര്യങ്ങൾ ലളിതമായി മനസ്സിലാക്കാം.")
+    elif payload.style == "Product promotion":
+        lines[1] = (f"Discover why {topic} could be a great choice." if payload.language == "English" else "നിങ്ങൾ അന്വേഷിക്കുന്നതെല്ലാം ഒരിടത്ത് കണ്ടെത്താൻ ഇതാ ഒരു മികച്ച തിരഞ്ഞെടുപ്പ്.")
+    if payload.duration >= 60:
+        lines.insert(-1, "ഒരു പുതിയ കാഴ്ചപ്പാടിൽ നിന്ന് ഈ വിഷയം നോക്കുമ്പോൾ കൂടുതൽ കാര്യങ്ങൾ മനസ്സിലാക്കാൻ കഴിയും." if payload.language != "English" else "A fresh perspective can reveal details we may have missed.")
+    if payload.duration >= 90:
+        lines.insert(-1, "ഓരോ പുതിയ വിവരവും നമ്മുടെ ചിന്തയെ കൂടുതൽ ആഴമുള്ളതാക്കുന്നു." if payload.language != "English" else "Every new detail gives us another reason to think more deeply.")
+    return {"status": "success", "script": " ".join(lines), "generator": "offline-template"}
+
 class VoiceRequest(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
     voice: str = "Malayalam female"
