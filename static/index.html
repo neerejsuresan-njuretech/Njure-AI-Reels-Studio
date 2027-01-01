@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Njure AI Reels Studio</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#090b12;color:#f5f6fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#27205b 0,transparent 35%),#090b12;min-height:100vh}
+main{max-width:980px;margin:auto;padding:42px 22px}.brand{color:#a99bff;font-weight:700;letter-spacing:.12em;font-size:12px}
+h1{font-size:clamp(34px,7vw,62px);line-height:1.02;margin:18px 0 12px;letter-spacing:-.05em}
+p{color:#aeb2c4;line-height:1.6}.panel{margin-top:30px;padding:24px;border:1px solid #292d3d;border-radius:22px;background:#121522}
+label{display:block;font-size:13px;color:#c8cbe0;margin:18px 0 8px}
+textarea,input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #34394d;background:#0b0e18;color:#fff;font:inherit}
+textarea{min-height:125px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+button{margin-top:22px;padding:15px 20px;border:0;border-radius:12px;background:#7564ff;color:white;font-weight:700;font-size:15px}
+.note{font-size:12px;color:#858ba4;margin-top:18px}
+@media(max-width:620px){main{padding:28px 16px}.grid{grid-template-columns:1fr}.panel{padding:18px}}
+</style></head>
+<body><main>
+<div class="brand">NJURE GROUP · CREATOR TOOLS</div>
+<h1>Your next Reel,<br>made with AI.</h1>
+<p>Create short-form video concepts in Malayalam, English, or a natural mix. This studio is the product workspace for the MoneyPrinterTurbo video engine.</p>
+<section class="panel">
+<form onsubmit="event.preventDefault();document.getElementById('status').textContent='Project brief saved in this preview. Rendering integration is the next milestone.'">
+<label for="topic">What should your Reel be about?</label>
+<textarea id="topic" placeholder="ഉദാ: കേരളത്തിലെ മറന്നുപോയ ഒരു അത്ഭുത ഗ്രാമം… / e.g. 5 habits that change your day"></textarea>
+<div class="grid">
+<div><label for="language">Language</label><select id="language"><option>Malayalam</option><option>English</option><option>Malayalam + English</option></select></div>
+<div><label for="duration">Duration</label><select id="duration"><option>30 seconds</option><option>45 seconds</option><option>60 seconds</option><option>90 seconds</option></select></div>
+<div><label for="format">Format</label><select id="format"><option>Instagram Reel · 9:16</option><option>YouTube Short · 9:16</option><option>Square · 1:1</option></select></div>
+<div><label for="style">Creative style</label><select id="style"><option>Cinematic</option><option>Documentary</option><option>Mystery / thriller</option><option>Educational</option><option>Product promotion</option></select></div>
+</div>
+<label for="voice">Voice / narration notes (optional)</label><input id="voice" placeholder="Warm Malayalam male voice, energetic, etc.">
+<button type="submit">Create Reel brief →</button><div id="status" class="note">Preview workspace · Video rendering is not connected yet.</div>
+</form></section></main></body></html>
