@@ -32,4 +32,35 @@ button{margin-top:22px;padding:15px 20px;border:0;border-radius:12px;background:
 </div>
 <label for="voice">Voice / narration notes (optional)</label><input id="voice" placeholder="Warm Malayalam male voice, energetic, etc.">
 <button type="submit">Create Reel brief →</button><div id="status" class="note">Preview workspace · Video rendering is not connected yet.</div>
-</form></section></main></body></html>
+</form></section>
+<section class="panel">
+<div class="brand">VOICE LAB · GEMINI TTS</div>
+<h2>Generate a voiceover</h2>
+<p>Paste Malayalam, English, or mixed-language narration and generate a WAV voiceover.</p>
+<label for="voiceText">Narration script</label>
+<textarea id="voiceText" placeholder="നമസ്കാരം! ഇന്ന് നമുക്ക് ഒരു പുതിയ കഥയിലേക്ക് കടക്കാം..."></textarea>
+<div class="grid">
+<div><label for="voiceName">Voice</label><select id="voiceName"><option>Kore</option><option>Puck</option><option>Charon</option><option>Fenrir</option><option>Aoede</option><option>Leda</option><option>Orus</option><option>Zephyr</option></select></div>
+<div><label for="voiceStyle">Delivery style</label><select id="voiceStyle"><option>Natural, clear narration</option><option>Warm and friendly</option><option>Energetic and engaging</option><option>Suspenseful cinematic narration</option><option>Calm documentary narration</option></select></div>
+</div>
+<button id="generateVoice" type="button" onclick="generateVoice()">Generate voiceover →</button>
+<div id="voiceStatus" class="note">Requires GEMINI_API_KEY configured as a cloud environment secret.</div>
+<audio id="voicePlayer" controls style="display:none;width:100%;margin-top:16px"></audio>
+<script>
+async function generateVoice(){
+ const text=document.getElementById('voiceText').value.trim();
+ const status=document.getElementById('voiceStatus');
+ const button=document.getElementById('generateVoice');
+ if(!text){status.textContent='Please enter a narration script.';return;}
+ button.disabled=true;status.textContent='Generating voiceover…';
+ try{
+  const response=await fetch('/api/voice/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:document.getElementById('voiceName').value,style:document.getElementById('voiceStyle').value})});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.detail||'Generation failed');
+  const player=document.getElementById('voicePlayer');player.src=data.audio_url;player.style.display='block';player.load();
+  status.textContent='Voiceover generated successfully. Press play to preview.';
+ }catch(error){status.textContent=error.message;}
+ finally{button.disabled=false;}
+}
+</script>
+</main></body></html>
